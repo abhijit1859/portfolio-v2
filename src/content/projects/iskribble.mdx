@@ -1,0 +1,17 @@
+# isKribble
+
+isKribble is a multiplayer drawing and guessing game built with Node.js, Socket.IO, and Redis. A room coordinates turns, guesses, drawings, and a final leaderboard.
+
+## Stable identity over changing connections
+
+A Socket.IO connection ID changes on reconnect. The game instead associates a player with a stable session ID. When that player returns, the server updates the current socket ID while preserving their score and place in the game.
+
+## Server-owned game time
+
+The server owns the countdown and turn transitions. This keeps timing consistent among players and avoids relying on any one browser as the authority. Room data is stored in Redis with a 24-hour expiration.
+
+## A practical limit
+
+The repository notes that timers run in server memory. A server restart resets active timers even though room state survives in Redis.
+
+[Read the source on GitHub](https://github.com/abhijit1859/isKribble)

@@ -1,0 +1,17 @@
+# Distributed Job Platform
+
+This TypeScript project explores durable HTTP job execution using PostgreSQL as the source of truth. The repository separates API, scheduler, and worker responsibilities in a multi-role process model.
+
+## Claiming work safely
+
+Workers claim queued jobs with PostgreSQL row-level locking through `SELECT FOR UPDATE SKIP LOCKED`. This prevents concurrent workers from claiming the same queued row. The system records attempts and supports retry and failure paths described in the repository.
+
+## Outbound requests
+
+Because jobs can trigger HTTP requests, the worker includes checks against private IP targets and DNS rebinding. The README documents this as part of the execution engine, alongside timeout handling.
+
+## Status
+
+The repository marks parts of scheduler integration and the API as in progress. Prometheus metrics and a Redis/BullMQ queue driver are future milestones, so this case study does not present them as shipped features.
+
+[Read the source on GitHub](https://github.com/abhijit1859/Distributed-Job-Processing-Platform)

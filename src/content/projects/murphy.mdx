@@ -1,0 +1,19 @@
+# Murphy
+
+Murphy is a terminal-based AI agent written in Go. It is an exploration of what an agent loop actually needs to do between a prompt and a response.
+
+## The loop
+
+The CLI sends prompts to Google's Gemini API and retains conversation history for the current session. It can ask to read a project file, but the call stops for approval before execution. File paths are confined to the directory where Murphy starts.
+
+The main agent can delegate one to three independent questions. Up to two subagents run at once, each with its own conversation and model-call budget. They can read files with approval, but cannot spawn further agents.
+
+## Bounds are part of the design
+
+Each prompt has a five-call budget. Once the estimated conversation reaches 8,000 tokens, Murphy summarizes older messages while retaining the latest five. These are explicit limits in the current implementation, rather than claims of unlimited autonomy.
+
+## Current scope
+
+Murphy currently reads files. It does not edit files, execute shell commands, or browse the web. The repository README documents how to run it with a Gemini API key.
+
+[Read the source on GitHub](https://github.com/abhijit1859/Murphy)

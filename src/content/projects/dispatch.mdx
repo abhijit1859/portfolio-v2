@@ -1,0 +1,17 @@
+# Dispatch
+
+Dispatch is a Go prototype for submitting background work through an HTTP API and processing it with a bounded worker pool. The client gets a task ID immediately and can query its status later.
+
+## Admission and backpressure
+
+The queue is a buffered Go channel. A fixed set of goroutines pulls tasks from it, selects a handler from an executor registry, and updates an in-memory task store. When the queue is full, submission returns HTTP 503 with a `Retry-After` header. That makes overload visible to callers.
+
+## What works today
+
+The current prototype tracks queued, running, completed, and failed states. It has an HTTP API for submission, status retrieval, and listing, plus graceful shutdown and queue draining. The example handlers simulate email and image processing.
+
+## What remains a plan
+
+Redis Streams, PostgreSQL persistence, retries, dead-letter handling, crash recovery, metrics, and autoscaling are roadmap items. The current engine is single process and loses queued work on restart.
+
+[Read the source on GitHub](https://github.com/abhijit1859/Dispatch-Distributed-Job-Execution-Engine)

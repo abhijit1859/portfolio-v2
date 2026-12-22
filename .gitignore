@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env.local
+*.tsbuildinfo
+.playwright-mcp/
+playwright-report/
+test-results/
+preview*.html

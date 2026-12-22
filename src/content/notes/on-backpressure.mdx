@@ -1,0 +1,11 @@
+# When the queue is full
+
+An asynchronous API can return quickly and still be overloaded. If it accepts work faster than workers can finish it, the waiting queue grows without a bound. Latency shifts from the HTTP request into the job system, where it is harder for callers to see.
+
+Dispatch uses a fixed worker pool and a buffered channel. A submission that cannot enter the queue returns HTTP 503 and a `Retry-After` header. This makes admission a deliberate decision rather than an accidental side effect of memory growth.
+
+The tradeoff is simple: callers must handle a rejection. That is honest feedback. It gives them a chance to retry later, slow their producer, or surface the overload to a user.
+
+The current Dispatch implementation is a single-process prototype. Its queue is in memory, so jobs do not survive a restart. The repository's Redis and PostgreSQL design is a future direction, not a property of today's engine.
+
+[Inspect Dispatch](https://github.com/abhijit1859/Dispatch-Distributed-Job-Execution-Engine)

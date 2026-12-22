@@ -1,0 +1,9 @@
+# A reconnecting game session
+
+In a real-time game, a network connection is temporary. A player is not. Treating the socket ID as the player ID makes a refresh look like a new person joining the room.
+
+isKribble keeps a stable session ID for the player and maps each new Socket.IO connection to it. When someone reconnects, the server replaces the old socket ID and restores the player's score and game position from room state in Redis.
+
+The timer stays server-owned. Everyone sees the same turn progression even if one browser pauses, disconnects, or reconnects. The repository also documents a limit: active timers are kept in server memory, so a process restart resets them.
+
+[Inspect isKribble](https://github.com/abhijit1859/isKribble)

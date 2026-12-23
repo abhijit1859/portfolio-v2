@@ -257,12 +257,16 @@ h1,h2,h3,p { margin-top: 0; }
   width: 17%;
   height: 14.38%;
   background: url('/railway/local.png') center / contain no-repeat;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   animation: mountain-rail 16s linear -6.4s infinite;
 }
 @keyframes mountain-rail {
-  from { transform: translateX(-280%); }
-  to { transform: translateX(420%); }
+  from { left: -17%; }
+  to { left: 100%; }
 }
+.railway-train[data-held="true"] { cursor: grabbing; animation-play-state: paused; }
 .railway[data-paused="true"] .railway-train { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .railway-train { animation: none; }

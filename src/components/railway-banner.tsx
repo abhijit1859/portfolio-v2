@@ -3,6 +3,8 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 
+const dragTravelRatio = 0.8;
+
 export function RailwayBanner() {
   const [paused, setPaused] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -10,6 +12,51 @@ export function RailwayBanner() {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const [perch, setPerch] = useState<"left" | "right" | null>(null);
+
+  const trainRef = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ id: number; startX: number; left: number } | null>(null);
+  const dragged = useRef(false);
+
+  function positionTrain(left: number) {
+    const train = trainRef.current;
+    if (!train || !train.parentElement) return;
+    const track = train.parentElement.getBoundingClientRect();
+    const scene = train.closest("button")!.getBoundingClientRect();
+    const width = train.getBoundingClientRect().width;
+    const x = Math.max(scene.left, Math.min(scene.right - width, left)) - track.left;
+    const animation = train.getAnimations()[0];
+    if (animation?.effect) {
+      // One lap runs from just outside the left edge to the right edge.
+      const timing = animation.effect.getTiming();
+      animation.currentTime = (x + width) / (track.width + width) * Number(timing.duration) + (timing.delay ?? 0);
+    } else {
+      train.style.left = `${100 * x / track.width}%`;
+    }
+  }
+
+  function startDrag(event: PointerEvent<HTMLSpanElement>) {
+    if (!event.isPrimary || event.button !== 0) return;
+    const train = event.currentTarget;
+    train.dataset.held = "true";
+    drag.current = { id: event.pointerId, startX: event.clientX, left: train.getBoundingClientRect().left };
+    train.setPointerCapture(event.pointerId);
+  }
+
+  function moveTrain(event: PointerEvent<HTMLSpanElement>) {
+    const grip = drag.current;
+    if (!grip || grip.id !== event.pointerId) return;
+    const distance = event.clientX - grip.startX;
+    if (!dragged.current && Math.abs(distance) < 3) return;
+    dragged.current = true;
+    positionTrain(grip.left + distance * dragTravelRatio);
+  }
+
+  function releaseTrain(event: PointerEvent<HTMLSpanElement>) {
+    if (drag.current?.id !== event.pointerId) return;
+    if (event.type === "pointerup") moveTrain(event);
+    drag.current = null;
+    delete event.currentTarget.dataset.held;
+  }
 
   function steerPetals(event: PointerEvent<HTMLButtonElement>) {
     const scene = event.currentTarget;
@@ -41,11 +88,24 @@ export function RailwayBanner() {
         aria-label={paused ? "Resume the pixel-art mountain train" : "Pause the pixel-art mountain train"}
         data-paused={paused}
         onPointerMove={steerPetals}
+        onPointerDownCapture={() => { dragged.current = false; }}
         onPointerDown={steerPetals}
         onPointerLeave={event => event.currentTarget.style.removeProperty("--petal-drift")}
-        onClick={() => setPaused(value => !value)}
+        onKeyDown={event => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const train = trainRef.current;
+          if (train) positionTrain(train.getBoundingClientRect().left + (event.key === "ArrowLeft" ? -20 : 20));
+        }}
+        title="Drag the train or use the left and right arrow keys"
+        onClick={event => {
+          if (!dragged.current || event.detail === 0) setPaused(value => !value);
+          dragged.current = false;
+        }}
       >
-        <span className="railway-panorama" aria-hidden="true"><span className="railway-train" /></span>
+        <span className="railway-panorama" aria-hidden="true"><span className="railway-train" ref={trainRef}
+          onPointerDown={startDrag} onPointerMove={moveTrain} onPointerUp={releaseTrain}
+          onLostPointerCapture={releaseTrain} onPointerCancel={releaseTrain} /></span>
         <span className="railway-petals" aria-hidden="true">
           <i /><i /><i /><i /><i />
         </span>

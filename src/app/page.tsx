@@ -1,16 +1,18 @@
 import { ProjectPreview } from "@/components/project-preview";
+import { SakuraPostcard } from "@/components/sakura-postcard";
 import { RailwayBanner } from "@/components/railway-banner";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Trophy } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowUpRight, Braces, ChevronDown, Database, PanelsTopLeft, Github, Linkedin, Mail, Trophy } from "lucide-react";
 import { ContributionGraph } from "@/components/contribution-graph";
+import { ToolPin } from "@/components/tool-pin";
 import { TechIcon } from "@/components/tech-icon";
 import { notes, projects } from "@/data/projects";
 
 const stack = [
-  { label: "Languages", items: ["Go", "TypeScript", "Python"] },
-  { label: "Backend & data", items: ["Node.js", "PostgreSQL", "Redis", "MongoDB", "NestJS", "Socket.IO"] },
-  { label: "Tools & interface", items: ["Docker", "AWS", "Linux", "Git", "React", "Next.js"] },
+  { label: "Languages", icon: Braces, items: ["Go", "TypeScript", "Python", "C++"] },
+  { label: "Backend & data", icon: Database, items: ["Node.js", "PostgreSQL", "Redis", "MongoDB", "NestJS", "Socket.IO"] },
+  { label: "Tools & interface", icon: PanelsTopLeft, items: ["Docker", "AWS", "Linux", "Git", "React", "Next.js"] },
 ];
 
 export default function Home() {
@@ -24,7 +26,9 @@ export default function Home() {
           <p className="profile-bio">I build backend systems in Go and TypeScript.</p>
           <Link className="profile-role" href="/experience">SDE Intern at <strong>Medhwan (Prajwal)</strong><ArrowUpRight size={12} aria-hidden="true" /></Link>
         </div>
-        <Image className="avatar" src="https://avatars.githubusercontent.com/u/172739183?v=4&s=256" alt="" width={94} height={94} priority unoptimized />
+        <a className="portrait-link" href="https://github.com/abhijit1859" target="_blank" rel="noopener noreferrer" aria-label="Abhijit Kumar on GitHub" title="View my GitHub profile">
+          <Image className="avatar" src="https://avatars.githubusercontent.com/u/172739183?v=4&s=256" alt="" width={94} height={94} priority unoptimized />
+        </a>
       </div>
       <div className="profile-actions">
         <a className="profile-resume" href="/abhijit-kumar-resume.pdf" download><ArrowDownToLine size={15} /> Résumé</a>
@@ -43,7 +47,7 @@ export default function Home() {
     <section id="work" className="section-block" aria-labelledby="work-heading"><div className="section-kicker"><span>02 / SELECTED WORK</span><span className="small-rule" /></div><div className="section-heading-row"><div><h2 id="work-heading">Things I’ve built<span className="section-period">.</span></h2><p>How I handle overloaded queues, concurrent workers, and dropped connections.</p></div><a className="section-side-link" href="https://github.com/abhijit1859?tab=repositories" target="_blank" rel="noopener noreferrer" aria-label="All GitHub repositories">All repositories <ArrowUpRight size={14} /></a></div>
       <div className="project-list">
         {projects.filter(project => project.slug !== "murphy").map(project => (
-          <Link key={project.slug} href={`/projects/${project.slug}`} className="project-row">
+          <Link key={project.slug} href={`/projects/${project.slug}`} className="project-row" data-project={project.slug}>
             <ProjectPreview slug={project.slug} />
             <div className="project-content">
               <div className="project-title-line"><h3>{project.name}</h3><ArrowUpRight size={16} aria-hidden="true" /></div>
@@ -55,9 +59,24 @@ export default function Home() {
       </div>
     </section>
 
-    <section id="about" className="section-block" aria-labelledby="about-heading"><div className="section-kicker"><span>03 / ABOUT</span><span className="small-rule" /></div><div className="about-layout"><h2 id="about-heading">Curious about<br />how systems work<span className="section-period">.</span></h2><div className="about-copy"><p>I like finding out what happens when the queue fills, the socket drops, or two workers try to claim the same job. Those questions shape the projects I build.</p><p>At IIIT Bhagalpur, I mentor students on technical projects as Technical Lead at Unnati Welfare Society. I also earned the <strong>Best AI Implementation Award</strong> at the IIIT Ranchi Hackathon.</p></div></div></section>
+    <section id="about" className="section-block" aria-labelledby="about-heading"><div className="section-kicker"><span>03 / ABOUT</span><span className="small-rule" /></div><div className="about-layout"><div><h2 id="about-heading">Curious about<br />how systems work<span className="section-period">.</span></h2><SakuraPostcard /></div><div className="about-copy"><p>I like finding out what happens when the queue fills, the socket drops, or two workers try to claim the same job. Those questions shape the projects I build.</p><p>At IIIT Bhagalpur, I mentor students on technical projects as Technical Lead at Unnati Welfare Society. I also earned the <strong>Best AI Implementation Award</strong> at the IIIT Ranchi Hackathon.</p></div></div></section>
 
-    <section className="section-block" aria-labelledby="stack-heading"><div className="section-kicker"><span>04 / TOOLBOX</span><span className="small-rule" /></div><div className="section-heading-row"><div><h2 id="stack-heading">A working set<span className="section-period">.</span></h2><p>Tools I use and keep learning, shaped by the work above.</p></div></div><div className="stack-list">{stack.map(group => <div className="stack-row" key={group.label}><h3>{group.label}</h3><div className="stack-items">{group.items.map(item => <span key={item} className="stack-item"><TechIcon name={item} />{item}</span>)}</div></div>)}</div></section>
+    <section className="section-block" aria-labelledby="stack-heading"><div className="section-kicker"><span>04 / TOOLBOX</span><span className="small-rule" /></div><div className="section-heading-row"><div><h2 id="stack-heading">A working set<span className="section-period">.</span></h2><p>Tools I use and keep learning, shaped by the work above.</p></div></div>
+      <div className="tool-cabinet">
+        {stack.map(({ label, icon: Icon, items }) => (
+          <details className="tool-drawer" key={label} open>
+            <summary>
+              <span className="drawer-label"><Icon size={15} aria-hidden="true" />{label}</span>
+              <span className="drawer-pull" aria-hidden="true" />
+              <ChevronDown className="drawer-chevron" size={15} aria-hidden="true" />
+            </summary>
+            <ul className="tool-tray">
+              {items.map(item => <li key={item}><ToolPin name={item}><TechIcon name={item} /></ToolPin></li>)}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
 
     <section className="section-block" aria-labelledby="activity-heading"><div className="section-kicker"><span>05 / ACTIVITY</span><span className="small-rule" /></div><h2 id="activity-heading" className="visually-hidden">GitHub activity</h2><ContributionGraph /></section>
 

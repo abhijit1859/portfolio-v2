@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import {
   siGo, siTypescript, siPostgresql, siRedis, siDocker, siNodedotjs,
   siReact, siNextdotjs, siLinux, siGit, siNestjs,
-  siMongodb, siSocketdotio, siPython,
+  siMongodb, siSocketdotio, siPython, siCplusplus,
 } from "simple-icons";
 import { Cloud } from "lucide-react";
 
@@ -11,7 +11,7 @@ const icons = [
   ["Redis", siRedis], ["Docker", siDocker], ["Node.js", siNodedotjs],
   ["React", siReact], ["Next.js", siNextdotjs],
   ["Linux", siLinux], ["Git", siGit], ["NestJS", siNestjs],
-  ["MongoDB", siMongodb], ["Socket.IO", siSocketdotio], ["Python", siPython],
+  ["MongoDB", siMongodb], ["Socket.IO", siSocketdotio], ["Python", siPython], ["C++", siCplusplus],
 ] as const;
 
 export function TechIcon({ name, size = 16 }: { name: string; size?: number }) {

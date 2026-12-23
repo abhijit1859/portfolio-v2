@@ -1,16 +1,18 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Flower2, Sparkle, Volume2, VolumeX } from "lucide-react";
 
 const dragTravelRatio = 0.8;
 
 export function RailwayBanner() {
-  const [paused, setPaused] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const hornRef = useRef<HTMLAudioElement>(null);
+  const pressedEngine = useRef(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
+  const [enchanted, setEnchanted] = useState(false);
   const [perch, setPerch] = useState<"left" | "right" | null>(null);
 
   const trainRef = useRef<HTMLSpanElement>(null);
@@ -65,6 +67,14 @@ export function RailwayBanner() {
     scene.style.setProperty("--petal-drift", `${offset * 100}px`);
   }
 
+  function honk() {
+    const horn = hornRef.current;
+    if (!horn) return;
+    horn.volume = 0.45;
+    horn.currentTime = 0;
+    void horn.play().catch(() => {});
+  }
+
   async function toggleAmbience() {
     const player = audioRef.current;
     if (!player) return;
@@ -85,36 +95,71 @@ export function RailwayBanner() {
       <button
         type="button"
         className="railway"
-        aria-label={paused ? "Resume the pixel-art mountain train" : "Pause the pixel-art mountain train"}
-        data-paused={paused}
+        aria-label="Sound the mountain train horn"
         onPointerMove={steerPetals}
-        onPointerDownCapture={() => { dragged.current = false; }}
+        aria-keyshortcuts="H"
+        aria-description="Tap the engine or press H to sound its horn."
+        onPointerDownCapture={event => {
+          dragged.current = false;
+          pressedEngine.current = event.target instanceof Element && !!event.target.closest(".railway-engine");
+        }}
         onPointerDown={steerPetals}
         onPointerLeave={event => event.currentTarget.style.removeProperty("--petal-drift")}
         onKeyDown={event => {
+          if (event.key.toLowerCase() === "h" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            if (!event.repeat) honk();
+            return;
+          }
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
           const train = trainRef.current;
           if (train) positionTrain(train.getBoundingClientRect().left + (event.key === "ArrowLeft" ? -20 : 20));
         }}
-        title="Drag the train or use the left and right arrow keys"
+        title="Tap the engine or press H to honk. Drag the train or use the arrow keys to move it."
         onClick={event => {
-          if (!dragged.current || event.detail === 0) setPaused(value => !value);
+          if (event.detail === 0 || (pressedEngine.current && !dragged.current)) honk();
+          pressedEngine.current = false;
           dragged.current = false;
         }}
       >
         <span className="railway-panorama" aria-hidden="true"><span className="railway-train" ref={trainRef}
           onPointerDown={startDrag} onPointerMove={moveTrain} onPointerUp={releaseTrain}
-          onLostPointerCapture={releaseTrain} onPointerCancel={releaseTrain} /></span>
+          onLostPointerCapture={releaseTrain} onPointerCancel={releaseTrain}>
+          <span className="railway-coaches" />
+          <span className="railway-engine">
+            <span className="engine-cab" /><span className="engine-boiler" />
+            <span className="engine-smoke"><i /><i /><i /><i /><i /></span>
+            <span className="engine-stack" /><span className="engine-wheels" />
+          </span>
+        </span></span>
         <span className="railway-petals" aria-hidden="true">
           <i /><i /><i /><i /><i />
         </span>
       </button>
+      <button type="button" className="railway-charm" aria-label="Cast the sky meadow spell"
+        title="A little sky magic" aria-pressed={enchanted}
+        onClick={() => setEnchanted(value => !value)}>
+        <Sparkle size={15} fill="currentColor" aria-hidden="true" />
+      </button>
+      {enchanted && <span className="sky-meadow" aria-hidden="true">
+        {[12, 21, 34, 48, 63, 72, 84].map((left, i) => (
+          <span key={left} style={{ left: left + "%", animationDelay: i * 65 + "ms" }}>
+            <Flower2 className="meadow-flower" size={13} />
+            <Sparkle className="meadow-star" size={10} />
+          </span>
+        ))}
+      </span>}
+      <span className="visually-hidden" role="status">
+        {enchanted && "Sky meadow spell cast. Blue flowers by day, starlight by night."}
+        {perch === "left" && " The warbler brought back a blue flower."}
+      </span>
       <button type="button" className="railway-bird" title="Send the warbler across the bridge"
         aria-label="Send the warbler across the bridge" data-perch={perch}
         onClick={() => setPerch(value => value === "right" ? "left" : "right")}>
         <span />
+        {perch === "left" && <Flower2 className="warbler-gift" size={11} aria-hidden="true" />}
       </button>
+      <audio ref={hornRef} src="/sounds/train-horn.mp3" preload="none" />
       <audio ref={audioRef} src="/railway/spring-morning.mp3" preload="none" loop
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onError={() => { setPlaying(false); setAudioError(true); }} />

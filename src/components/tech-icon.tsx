@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   siGo, siTypescript, siPostgresql, siRedis, siDocker, siNodedotjs,
   siReact, siNextdotjs, siLinux, siGit, siNestjs,
@@ -14,8 +15,18 @@ const icons = [
 ] as const;
 
 export function TechIcon({ name, size = 16 }: { name: string; size?: number }) {
-  if (name === "AWS") return <Cloud size={size} strokeWidth={1.8} aria-hidden="true" />;
-  const match = icons.find(([label]) => label === name);
-  if (!match) return <span className="tech-glyph" aria-hidden="true">↗</span>;
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={match[1].path} /></svg>;
+  const icon = icons.find(([label]) => label === name)?.[1];
+  const isCloud = name === "AWS";
+  const brand = isCloud ? "#ff9900" : icon && `#${icon.hex}`;
+  const tone = brand && brand !== "#000000" ? brand : "var(--ink)";
+
+  return (
+    <span className="tech-icon" style={{ "--tech-color": tone } as CSSProperties} aria-hidden="true">
+      {isCloud ? <Cloud size={size} strokeWidth={2} /> : icon ? (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+          <path d={icon.path} />
+        </svg>
+      ) : "↗"}
+    </span>
+  );
 }

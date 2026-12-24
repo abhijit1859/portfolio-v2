@@ -5,6 +5,10 @@
 
 :root { --paper: #f7f7f3; --ink: #302c30; --muted: #696269; --faint: #756c73; --rule: #e2dce0; --surface: #f2edef; --accent: #ad4669; --accent-soft: #f4e7ec; --primary-accent: #ad4669; --honey: #806c43; --denim: #4c6681; --button-ink: #fffaf5; --mono: 'Geist Mono', ui-monospace, monospace; }
 .dark { --paper: #1d1e24; --ink: #f4f0ed; --muted: #c2bbc2; --faint: #aea6ae; --rule: #48434c; --surface: #29272e; --accent: #f0a1bd; --accent-soft: #44303e; --primary-accent: #f0a1bd; --honey: #e6ca88; --denim: #abc5df; --button-ink: #281e27; }
+@media (prefers-reduced-motion: no-preference) {
+  body { transition: background-color 160ms ease-out, color 160ms ease-out; }
+  .railway-night { transition: opacity 200ms ease-out; }
+}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
@@ -61,7 +65,7 @@ h1,h2,h3,p { margin-top: 0; }
 .section-block { padding: 0 0 72px; scroll-margin-top: 24px; }
 .section-kicker { display: flex; align-items: center; gap: 16px; color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: .06em; margin-bottom: 30px; }
 .currently .section-kicker > span:first-child, #notes .section-kicker > span:first-child { color: var(--primary-accent); }
-#work .section-kicker > span:first-child { color: var(--denim); }
+#work .section-kicker > span:first-child, #activity .section-kicker > span:first-child { color: var(--denim); }
 #about .section-kicker > span:first-child { color: var(--honey); }
 .small-rule { flex: 1; border-top: 1px solid var(--rule); }
 .section-block h2 { font-size: 26px; line-height: 1.26; letter-spacing: -.045em; font-weight: 600; margin: 0 0 8px; }
@@ -98,6 +102,9 @@ h1,h2,h3,p { margin-top: 0; }
 }
 .project-row[data-project="job-platform"] { --ticket-ink: var(--honey); }
 .project-row[data-project="iskribble"] { --ticket-ink: var(--accent); }
+.game-project { border: 1px solid var(--rule); border-radius: 7px; }
+.game-project .project-row { border: 0; border-radius: 6px 6px 0 0; }
+.game-play { margin: 0 16px 12px; }
 .project-art {
   position: relative;
   display: block;
@@ -304,18 +311,20 @@ h1,h2,h3,p { margin-top: 0; }
 }
 .tech-glyph { color: var(--faint); font-size: 14px; }
 
-.contribution-panel { border: 1px solid var(--rule); padding: 25px 25px 18px; background: var(--surface); }
-.contribution-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
-.contribution-head h3 { font-size: 17px; letter-spacing: -.025em; font-weight: 580; margin: 5px 0 0; }
-.contribution-scroll { overflow-x: auto; padding: 2px 1px 10px; scrollbar-color: var(--rule) transparent; }
-.contribution-months { position: relative; width: 636px; height: 19px; color: var(--faint); font-family: var(--mono); font-size: 9px; }
-.contribution-months span { position: absolute; top: 0; }
-.contribution-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 9px); grid-auto-columns: 9px; gap: 3px; width: max-content; }
-.contribution-day { background: var(--rule); width: 9px; height: 9px; border-radius: 1px; }
-.contribution-day.level-1 { background: color-mix(in srgb, var(--accent) 32%, var(--surface)); }
-.contribution-day.level-2 { background: color-mix(in srgb, var(--accent) 53%, var(--surface)); }
-.contribution-day.level-3 { background: color-mix(in srgb, var(--accent) 73%, var(--surface)); }
-.contribution-day.level-4 { background: var(--accent); }
+.contribution-panel { padding: 18px; border: 1px solid var(--rule); border-radius: 8px; background: color-mix(in srgb, var(--denim) 3%, var(--paper)); }
+.contribution-scroll { overflow-x: auto; padding-bottom: 10px; scrollbar-color: var(--rule) transparent; }
+.contribution-calendar { min-width: 630px; }
+.contribution-months, .contribution-grid { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; }
+.contribution-months { margin-bottom: 5px; font: 10px var(--mono); color: var(--faint); }
+.contribution-months span { grid-row: 1; }
+.contribution-grid { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
+.contribution-day { aspect-ratio: 1; background: var(--rule); border-radius: 2px; }
+.contribution-legend { display: inline-flex; align-items: center; gap: 4px; }
+.contribution-legend .contribution-day { width: 9px; }
+.contribution-day.level-1 { background: color-mix(in srgb, var(--denim) 32%, var(--surface)); }
+.contribution-day.level-2 { background: color-mix(in srgb, var(--denim) 53%, var(--surface)); }
+.contribution-day.level-3 { background: color-mix(in srgb, var(--denim) 73%, var(--surface)); }
+.contribution-day.level-4 { background: var(--denim); }
 .contribution-foot { display: flex; justify-content: space-between; gap: 16px; color: var(--faint); font-size: 10px; margin-top: 6px; }
 
 .notes-list { border-top: 1px solid var(--rule); }
@@ -379,10 +388,6 @@ h1,h2,h3,p { margin-top: 0; }
   .current-grid h2 { margin-bottom: 0; }
   .about-layout h2 { max-width: none; }
   .contribution-panel { padding: 20px 16px 14px; }
-  .contribution-head { align-items: flex-start; }
-  .contribution-head h3 { font-size: 15px; }
-  .contribution-head .inline-link { font-size: 0; }
-  .contribution-head .inline-link svg { width: 18px; height: 18px; }
   .note-row > a { grid-template-columns: minmax(0,1fr) 20px; gap: 5px; min-height: 91px; }
   .note-tag { grid-column: 1; }
   .note-main { grid-column: 1; }
@@ -432,6 +437,54 @@ h1,h2,h3,p { margin-top: 0; }
   background: url('/railway/lake.png') center / 100% 100%;
   image-rendering: pixelated;
 }
+.railway-night {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to bottom, #3b406c, #796d90 56%, #5c6686), url('/railway/lake.png') center / 100% 100%;
+  background-blend-mode: multiply;
+}
+.dark .railway-night { opacity: 1; }
+/* The sky patch samples a clear strip of the panorama at the sun's latitude. */
+.railway-night::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: inherit;
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+  transform: translateX(-22%);
+  clip-path: inset(8% 14% 68% 80%);
+  pointer-events: none;
+}
+.railway-night::after {
+  content: "";
+  position: absolute;
+  left: 58.3%;
+  top: 9%;
+  width: 5%;
+  height: 20%;
+  border-radius: 50%;
+  background: #f4e5ff;
+  mask-image: radial-gradient(ellipse 86% 86% at 79% 20%, transparent 59%, black 62%);
+  pointer-events: none;
+}
+.railway-blossom-glow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .76;
+  clip-path: polygon(0 0, 100% 0, 100% 38%, 92% 36%, 88% 19%, 85% 17%, 85% 10%, 89% 7%, 88% 0, 15% 0, 13% 9%, 8% 15%, 6% 29%, 5% 36%, 3% 36%, 0 25%);
+  filter: drop-shadow(0 0 3px #dd9dff) drop-shadow(0 0 6px #b68be56b);
+}
+.dark .railway-petals i {
+  background: #f6e3ff;
+  box-shadow: 1px 1px #d1a5ea, 0 0 5px 2px #d7a9ffb3;
+}
 .railway-train {
   position: absolute;
   top: 64.05%;
@@ -450,12 +503,22 @@ h1,h2,h3,p { margin-top: 0; }
   flex: 0 0 80.95%;
   background: url('/railway/local.png') left bottom / 50% 100% repeat-x;
 }
+:root:not(.dark) .railway-coaches { image-rendering: auto; }
 .railway-engine {
   position: relative;
   flex: 1;
   cursor: pointer;
   color: #37343b;
   background: linear-gradient(#aa706a 50%, currentColor 50%) left 81% / 100% 20% no-repeat;
+}
+/* Each 51-pixel coach has six windows, spaced seven pixels apart. */
+.dark .railway-coaches { position: relative; }
+.dark .railway-coaches::after {
+  content: "";
+  position: absolute;
+  inset: 27.27% 0 45.45%;
+  background: repeating-linear-gradient(90deg, #ffda91 0 5.88%, transparent 5.88% 9.8%, #ffda91 9.8% 13.725%) left / 25% 100%;
+  mask: linear-gradient(90deg, transparent 9.8%, black 9.8% 88.24%, transparent 88.24%) left / 25% 100%;
 }
 .railway-engine span { position: absolute; }
 .engine-cab {
@@ -468,6 +531,33 @@ h1,h2,h3,p { margin-top: 0; }
   border-radius: 0 4px 2px 0;
   background: linear-gradient(to bottom, #777480 21%, #514e58 21% 73%, #413f49 73%);
   border-right: 3px solid #bc9f72;
+}
+.engine-boiler::after, .dark .engine-boiler::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.engine-boiler::after {
+  width: 5px;
+  height: 6px;
+  border: 1px solid #635962;
+  border-radius: 2px 50% 50% 2px;
+  background: #ebd6ae;
+}
+.dark .engine-boiler::after {
+  border-color: #ac8859;
+  background: #fff4d5;
+  box-shadow: 1px 0 5px #ffd48d;
+}
+.dark .engine-boiler::before {
+  margin-left: 4px;
+  width: 250%;
+  height: 400%;
+  background: conic-gradient(at left center, transparent 76deg, #ffdc9c48 85deg, #fff0c887 90deg, #ffdc9c48 95deg, transparent 104deg);
+  mask-image: linear-gradient(to right, black, transparent);
 }
 .engine-stack {
   left: 74%; top: 8%; width: 14%; height: 30%;

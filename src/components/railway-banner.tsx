@@ -122,7 +122,22 @@ export function RailwayBanner() {
           dragged.current = false;
         }}
       >
-        <span className="railway-panorama" aria-hidden="true"><span className="railway-train" ref={trainRef}
+        <span className="railway-panorama" aria-hidden="true">
+          <span className="railway-night">
+            <svg className="railway-blossom-glow" viewBox="0 0 600 153" preserveAspectRatio="none">
+              <defs>
+                <filter id="railway-blossom-light" colorInterpolationFilters="sRGB">
+                  {/* The petals have a warmer red channel than the surrounding sky. */}
+                  <feColorMatrix type="matrix" values="0 0.65 0 0 0.48
+                    0 0.8 0 0 0.16
+                    0 0.45 0 0 0.65
+                    7 -7 0 0 -0.24" />
+                </filter>
+              </defs>
+              <image href="/railway/lake.png" width="600" height="153" filter="url(#railway-blossom-light)" />
+            </svg>
+          </span>
+          <span className="railway-train" ref={trainRef}
           onPointerDown={startDrag} onPointerMove={moveTrain} onPointerUp={releaseTrain}
           onLostPointerCapture={releaseTrain} onPointerCancel={releaseTrain}>
           <span className="railway-coaches" />

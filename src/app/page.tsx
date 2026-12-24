@@ -47,14 +47,22 @@ export default function Home() {
     <section id="work" className="section-block" aria-labelledby="work-heading"><div className="section-kicker"><span>02 / SELECTED WORK</span><span className="small-rule" /></div><div className="section-heading-row"><div><h2 id="work-heading">Things I’ve built<span className="section-period">.</span></h2><p>How I handle overloaded queues, concurrent workers, and dropped connections.</p></div><a className="section-side-link" href="https://github.com/abhijit1859?tab=repositories" target="_blank" rel="noopener noreferrer" aria-label="All GitHub repositories">All repositories <ArrowUpRight size={14} /></a></div>
       <div className="project-list">
         {projects.filter(project => project.slug !== "murphy").map(project => (
-          <Link key={project.slug} href={`/projects/${project.slug}`} className="project-row" data-project={project.slug}>
-            <ProjectPreview slug={project.slug} />
-            <div className="project-content">
-              <div className="project-title-line"><h3>{project.name}</h3><ArrowUpRight size={16} aria-hidden="true" /></div>
-              <p>{project.summary}</p>
-              <div className="project-meta"><span>{project.technologies.join(" · ")}</span><span>{project.status} · {project.year}</span></div>
-            </div>
-          </Link>
+          <div key={project.slug} className={project.slug === "iskribble" ? "game-project" : undefined}>
+            <Link href={`/projects/${project.slug}`} className="project-row" data-project={project.slug}>
+              <ProjectPreview slug={project.slug} />
+              <div className="project-content">
+                <div className="project-title-line"><h3>{project.name}</h3><ArrowUpRight size={16} aria-hidden="true" /></div>
+                <p>{project.summary}</p>
+                <div className="project-meta"><span>{project.technologies.join(" · ")}</span><span>{project.status} · {project.year}</span></div>
+              </div>
+            </Link>
+            {project.slug === "iskribble" && (
+              <a className="game-play inline-link" href="https://is-kribble.vercel.app/" target="_blank" rel="noopener noreferrer">
+                Play isKribble <ArrowUpRight size={14} aria-hidden="true" />
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
         ))}
       </div>
     </section>
@@ -78,7 +86,7 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="section-block" aria-labelledby="activity-heading"><div className="section-kicker"><span>05 / ACTIVITY</span><span className="small-rule" /></div><h2 id="activity-heading" className="visually-hidden">GitHub activity</h2><ContributionGraph /></section>
+    <section id="activity" className="section-block" aria-labelledby="activity-heading"><div className="section-kicker"><span>05 / ACTIVITY</span><span className="small-rule" /></div><ContributionGraph /></section>
 
     <section id="notes" className="section-block" aria-labelledby="notes-heading"><div className="section-kicker"><span>06 / ENGINEERING NOTES</span><span className="small-rule" /></div><div className="section-heading-row"><div><h2 id="notes-heading">Notes from the work<span className="section-period">.</span></h2><p>Short reflections on the systems I’m building.</p></div></div><div className="notes-list">{notes.map(note => <article className="note-row" key={note.slug}><Link href={`/notes/${note.slug}`}><span className="note-tag">{note.tag} · {note.date}</span><span className="note-main"><strong>{note.title}</strong><span>{note.description}</span></span><ArrowUpRight size={17} /></Link></article>)}</div></section>
 
